@@ -23,6 +23,9 @@ npm run build        # type check + static build into dist/
 ```
 The `dist/` folder is plain static files; any static host works. `cities.json` is about 5 MB (about 2.2 MB gzipped), so serve it with compression.
 
+## Install as an app
+Open the site in Edge or Chrome and choose **Install this site as an app** (Edge: menu > Apps; Chrome: install icon in the address bar). After the first visit the app and the cities data are cached, so it opens offline; map tiles and place search still need internet. `npm run test:pwa` checks the manifest, offline use and installability against a production build.
+
 ## How it works
 - Distances use the Haversine formula on a spherical Earth (radius 6,371,008.8 m). Circles are drawn as geodesic polygons from the same model, so what you see matches what is counted. Accuracy is within a fraction of a percent of true ellipsoidal distance, fine for this use, not for surveying.
 - Cities come from GeoNames places with population of at least 1,000, via the `all-the-cities` package. Populations are approximate and some places are missing or duplicated; regions are not shown (the dataset has only admin codes).

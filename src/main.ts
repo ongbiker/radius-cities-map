@@ -169,3 +169,8 @@ subscribe(() => {
   const qs = encode(getState());
   history.replaceState(null, '', `${location.pathname}?${qs}`);
 });
+
+// offline/install support (production build only)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); });
+}

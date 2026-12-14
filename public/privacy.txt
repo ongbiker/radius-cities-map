@@ -2,7 +2,7 @@
 
 Radius Cities Map has no accounts, no analytics, no cookies and no backend of its own.
 
-What stays on your device: the circles you draw, your settings, and the city dataset (downloaded once as a static file). Circles and settings are stored only in the page URL, which you may choose to share.
+What stays on your device: the circles you draw, your settings, and a cached copy of the app and the city dataset (kept by your browser so the app can work offline; clear it in your browser's site data settings). Circles and settings are stored only in the page URL, which you may choose to share.
 
 What leaves your device:
 - **Map tiles**: your browser requests tiles from OpenStreetMap and, if you switch layers, Esri. Those services see your IP address and the area you view.
