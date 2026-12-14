@@ -1,8 +1,8 @@
 import type { Unit } from './geo/units';
 export interface Circle { id: number; lat: number; lng: number; radiusM: number }
-export interface State { radiusValue: number; unit: Unit; showMarker: boolean; minPop: number; circles: Circle[]; selectedId: number | null }
+export interface State { radiusValue: number; unit: Unit; showMarker: boolean; minPop: number; ringOnly: boolean; ringPct: number; circles: Circle[]; selectedId: number | null }
 
-const state: State = { radiusValue: 50, unit: 'km', showMarker: true, minPop: 15000, circles: [], selectedId: null };
+const state: State = { radiusValue: 50, unit: 'km', showMarker: true, minPop: 15000, ringOnly: false, ringPct: 0.5, circles: [], selectedId: null };
 const subs = new Set<() => void>();
 let nextId = 1;
 export const getState = () => state;

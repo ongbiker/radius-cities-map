@@ -101,6 +101,11 @@ $('#marker').addEventListener('change', (e) => patch({ showMarker: (e.target as 
 $('#btn-fit').addEventListener('click', () => layer.fit(getState().circles));
 $('#btn-last').addEventListener('click', clearLast);
 $('#btn-clear').addEventListener('click', clearAll);
+$('#ring').addEventListener('change', (e) => {
+  const on = (e.target as HTMLInputElement).checked;
+  $<HTMLSelectElement>('#ringpct').disabled = !on; patch({ ringOnly: on });
+});
+$('#ringpct').addEventListener('change', (e) => patch({ ringPct: +(e.target as HTMLSelectElement).value }));
 $('#minpop').addEventListener('change', (e) => { patch({ minPop: +(e.target as HTMLSelectElement).value }); });
 
 // --- results
@@ -110,11 +115,14 @@ async function refreshResults() {
   const s = getState(), c = s.circles.find((x) => x.id === s.selectedId);
   const my = ++token;
   if (!c) { layer.showPlaces([], () => {}); return setResults({ places: [], total: 0, label: '', error: '', loading: false }); }
-  const label = `${+fromMeters(c.radiusM, s.unit).toFixed(1)} ${s.unit} of ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
-  setResults({ loading: true, error: '', label, unit: s.unit });
+  const r = `${+fromMeters(c.radiusM, s.unit).toFixed(1)} ${s.unit}`;
+  const tol = `${+fromMeters(c.radiusM * (s.ringPct / 100), s.unit).toFixed(1)} ${s.unit}`;
+  const label = s.ringOnly ? `${r} \u00b1${s.ringPct}% (\u00b1${tol}) from ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}` : `${r} of ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
+  setResults({ loading: true, error: '', label, unit: s.unit, ring: s.ringOnly });
   try {
     const rows = await loadCities(); if (my !== token) return;
-    const f = findInRadius(rows, c, { minPop: s.minPop, limit: LIMIT });
+    const bandM = s.ringOnly ? c.radiusM * (s.ringPct / 100) : undefined;
+    const f = findInRadius(rows, c, { minPop: s.minPop, limit: LIMIT, bandM });
     layer.showPlaces(f.places, (p) => layer.focusPlace(p));
     setResults({ places: f.places, total: f.total, loading: false });
   } catch (e) { if (my === token) setResults({ loading: false, error: (e as Error).message }); }
@@ -157,6 +165,10 @@ const init = decode(location.search);
 if (init.unit) {
   patch({ unit: init.unit });
   document.querySelectorAll('[data-unit]').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.unit === init.unit)));
+}
+if (init.ringPct !== undefined) {
+  patch({ ringOnly: true, ringPct: init.ringPct });
+  $<HTMLInputElement>('#ring').checked = true; $<HTMLSelectElement>('#ringpct').disabled = false; $<HTMLSelectElement>('#ringpct').value = String(init.ringPct);
 }
 if (init.minPop !== undefined) { patch({ minPop: init.minPop }); $<HTMLSelectElement>('#minpop').value = String(init.minPop); }
 init.circles.forEach((c) => addCircle(c));

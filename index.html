@@ -83,10 +83,19 @@
         <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter results by name" />
         <button id="btn-csv" class="btn secondary" disabled>CSV</button>
       </div>
+      <div class="row wrap ring">
+        <label class="check"><input id="ring" type="checkbox" /> Only cities at the circle's edge</label>
+        <label class="tol">Tolerance
+          <select id="ringpct" disabled>
+            <option value="0.1">&plusmn;0.1% of radius</option><option value="0.5" selected>&plusmn;0.5% of radius</option>
+            <option value="1">&plusmn;1% of radius</option><option value="5">&plusmn;5% of radius</option>
+          </select>
+        </label>
+      </div>
       <div class="table-wrap">
         <table id="table"><thead><tr>
           <th><button data-sort="name">City</button></th><th><button data-sort="country">Country</button></th>
-          <th class="num"><button data-sort="distM">Distance</button></th><th class="num"><button data-sort="pop">Population</button></th>
+          <th class="num"><button data-sort="distM">Distance</button></th><th class="num"><button data-sort="pop">Population</button></th><th class="num ring-col" hidden><button data-sort="offM">Off edge</button></th>
         </tr></thead><tbody></tbody></table>
       </div>
     </section>

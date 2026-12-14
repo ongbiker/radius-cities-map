@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { distanceM } from '../../src/geo/haversine';
+import { distanceM, bbox } from '../../src/geo/haversine';
 import { findInRadius } from '../../src/cities/findInRadius';
 import { toMeters, fromMeters } from '../../src/geo/units';
 
@@ -46,8 +46,9 @@ describe('geodesicCircle', () => {
 });
 describe('urlState', () => {
   it('round trips', () => {
-    const q = encode({ circles: [{ id: 1, lat: 13.71982, lng: 100.53956, radiusM: 50000 }], unit: 'mi', minPop: 5000 });
-    expect(decode(q)).toEqual({ circles: [{ lat: 13.71982, lng: 100.53956, radiusM: 50000 }], unit: 'mi', minPop: 5000 });
+    const q = encode({ circles: [{ id: 1, lat: 13.71982, lng: 100.53956, radiusM: 50000 }], unit: 'mi', minPop: 5000, ringOnly: true, ringPct: 0.5 });
+    expect(decode(q)).toEqual({ circles: [{ lat: 13.71982, lng: 100.53956, radiusM: 50000 }], unit: 'mi', minPop: 5000, ringPct: 0.5 });
+    expect(decode(encode({ circles: [], unit: 'km', minPop: 0, ringOnly: false, ringPct: 1 })).ringPct).toBeUndefined();
   });
   it('rejects junk', () => expect(decode('c=999,0,5~1,2,-3~x,y,z&u=zz&p=7').circles).toEqual([]));
 });
@@ -62,4 +63,49 @@ describe('units + stats', () => {
     expect(s.areaAcres).toBeCloseTo(776.3, 0);
   });
   it('half-earth radius circle covers a hemisphere', () => expect(circleStats(Math.PI / 2 * 6371008.8).areaKm2).toBeCloseTo(255_000_000, -6));
+});
+
+describe('edge (ring) mode', () => {
+  const rowsR: any[] = [
+    ['Bangkok', 'TH', '', 13.75, 100.5167, 5104476],
+    ['Nonthaburi', 'TH', '', 13.8591, 100.5217, 270609],
+    ['Melbourne', 'AU', '', -37.814, 144.9633, 4246375],
+    ['Odessa', 'UA', '', 46.4775, 30.7326, 1001558],
+    ['Sydney', 'AU', '', -33.8688, 151.2093, 4627345],
+  ];
+  const c = { lat: 13.719823, lng: 100.539564, radiusM: 7_367_000 };
+  it('keeps only places within the band, closest to the edge first', () => {
+    const band = c.radiusM * 0.005;
+    const r = findInRadius(rowsR, c, { minPop: 0, limit: 10, bandM: band });
+    const names = r.places.map((p) => p.name);
+    expect(names).toContain('Melbourne'); expect(names).toContain('Odessa');
+    expect(names).not.toContain('Bangkok'); expect(names).not.toContain('Nonthaburi'); expect(names).not.toContain('Sydney');
+    r.places.forEach((p) => expect(p.offM).toBeLessThanOrEqual(band));
+    for (let i = 1; i < r.places.length; i++) expect(r.places[i].offM).toBeGreaterThanOrEqual(r.places[i - 1].offM);
+  });
+  it('a narrower band can exclude a city that a wider one includes', () => {
+    const wide = findInRadius(rowsR, c, { minPop: 0, limit: 10, bandM: 100_000 }).total;
+    const none = findInRadius(rowsR, c, { minPop: 0, limit: 10, bandM: 100 }).total;
+    expect(wide).toBeGreaterThanOrEqual(none);
+  });
+  it('without bandM behaviour is unchanged (inside the circle)', () => {
+    expect(findInRadius(rowsR, c, { minPop: 0, limit: 10 }).places.map((p) => p.name)).toContain('Bangkok');
+  });
+});
+
+describe('bbox regression (large circles)', () => {
+  it('normal mode finds Odessa inside a 7367 km circle around Bangkok', () => {
+    const r = findInRadius([['Odessa', 'UA', '', 46.4775, 30.7326, 1001558]] as any, { lat: 13.719823, lng: 100.539564, radiusM: 7_367_000 }, { minPop: 0, limit: 10 });
+    expect(r.total).toBe(1);
+  });
+  it('bbox contains every point on the circle, for several centers and radii', () => {
+    for (const [lat, lng] of [[13.7, 100.5], [60, 10], [-33, 151], [0, 0], [45, 179]])
+      for (const r of [50_000, 1_000_000, 4_000_000, 7_367_000, 12_000_000]) {
+        const b = bbox(lat, lng, r);
+        for (const [pl, pg] of geodesicCircle(lat, lng, r, 360)) {
+          expect(pl).toBeGreaterThanOrEqual(b.minLat - 1e-6); expect(pl).toBeLessThanOrEqual(b.maxLat + 1e-6);
+          if (!b.allLng) { const ok = [-360, 0, 360].some((sh) => pg + sh >= b.minLng - 1e-6 && pg + sh <= b.maxLng + 1e-6); expect(ok).toBe(true); }
+        }
+      }
+  });
 });

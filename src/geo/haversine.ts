@@ -7,9 +7,12 @@ export function distanceM(lat1: number, lng1: number, lat2: number, lng2: number
 }
 /** Bounding box that contains the circle; lng range may exceed [-180,180] (caller handles wrap). */
 export function bbox(lat: number, lng: number, radiusM: number) {
-  const dLat = (radiusM / R) * (180 / Math.PI);
+  const d = Math.min(radiusM / R, Math.PI);          // angular radius (radians)
+  const dLat = d * (180 / Math.PI);
   const cosLat = Math.cos(rad(lat));
-  const polar = Math.abs(lat) + dLat >= 90 || cosLat < 1e-6;
-  const dLng = polar ? 180 : Math.min(180, dLat / cosLat);
+  // A spherical cap that does not contain a pole reaches asin(sin d / cos lat) sideways; the flat
+  // approximation d / cos lat underestimates this for large circles and would drop edge cities.
+  const polar = Math.abs(lat) + dLat >= 90 || cosLat < 1e-6 || Math.sin(d) >= cosLat;
+  const dLng = polar ? 180 : (Math.asin(Math.sin(d) / cosLat) * 180) / Math.PI;
   return { minLat: lat - dLat, maxLat: lat + dLat, minLng: lng - dLng, maxLng: lng + dLng, allLng: polar || dLng >= 180 };
 }

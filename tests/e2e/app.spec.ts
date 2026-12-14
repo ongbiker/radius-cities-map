@@ -302,3 +302,41 @@ test('dragging the move handle moves the center', async ({ page }) => {
   await expect(page.locator('#stats')).not.toContainText('20.000000, 0.000000');
   await expect(page.locator('.chip')).toHaveCount(1);
 });
+
+test('edge mode: 7367 km from Bangkok finds Melbourne and hides nearby cities', async ({ page }) => {
+  await page.fill('#radius', '7367');
+  await drawCoord(page, '13.719823', '100.539564');
+  await expect(page.locator('#summary')).toContainText('cities within 7367 km');
+  await expect(page.locator('#ringpct')).toBeDisabled();
+  await page.check('#ring');
+  await expect(page.locator('#ringpct')).toBeEnabled();
+  await expect(page.locator('#summary')).toContainText('cities at 7367 km');
+  await expect(page.locator('.ring-col').first()).toBeVisible();
+  await expect(page.locator('#table tbody tr', { hasText: 'Melbourne' }).first()).toBeVisible();
+  await expect(page.locator('#table tbody tr', { hasText: 'Bangkok' })).toHaveCount(0);
+  // closest to the edge first: first row's "off edge" is no larger than the last row's
+  const off = async (i: number) => parseFloat((await page.locator('#table tbody tr').nth(i).locator('td').last().innerText()).replace(/,/g, ''));
+  const n = await page.locator('#table tbody tr').count();
+  expect(await off(0)).toBeLessThanOrEqual(await off(n - 1));
+});
+
+test('edge mode: tolerance changes the result count, CSV gets the extra column, URL restores it', async ({ page }) => {
+  await page.fill('#radius', '7367');
+  await drawCoord(page, '13.719823', '100.539564');
+  await page.check('#ring');
+  await expect(page.locator('#summary')).toContainText('cities at');
+  const countOf = async () => +(((await page.locator('#summary').innerText()).match(/^([\d,]+) cities/) ?? [])[1]?.replace(/,/g, '') ?? 0);
+  const narrow = await countOf();
+  await page.selectOption('#ringpct', '5');
+  await expect.poll(countOf).toBeGreaterThan(narrow);
+  await page.selectOption('#ringpct', '0.5');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-csv')]);
+  expect((readFileSync(await dl.path(), 'utf8').split('\n')[0])).toContain('Off edge');
+  await expect.poll(() => page.url()).toContain('e=0.5');
+  await page.goto(page.url());
+  await expect(page.locator('#ring')).toBeChecked();
+  await expect(page.locator('#summary')).toContainText('cities at');
+  await page.uncheck('#ring');
+  await expect(page.locator('#summary')).toContainText('cities within');
+  await expect(page.locator('.ring-col').first()).toBeHidden();
+});

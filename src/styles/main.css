@@ -55,6 +55,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr:focus-visible{background:var(--c
 .matches{list-style:none;margin:var(--s-2) 0 0;padding:0;border:1px solid var(--c-border);border-radius:var(--r-sm);overflow:hidden}
 .matches button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--c-border);background:var(--c-surface);padding:var(--s-2) var(--s-3);cursor:pointer;min-height:36px}
 .matches li:last-child button{border-bottom:0}.matches button:hover{background:var(--c-surface-2)}
+.ring{align-items:flex-end}.tol{display:flex;flex-direction:column;font-size:var(--fs-xs);color:var(--c-text-muted)}
 .credits{font-size:var(--fs-xs);padding:var(--s-2) var(--s-1)}
 @media (max-width:1023px){
   .layout{grid-template-columns:1fr;grid-template-rows:55vh auto;overflow:auto}
