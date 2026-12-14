@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Radius Cities Map</title>
+<meta name="description" content="Draw a radius on a map and see every city and town inside it. Free, no sign-up, runs in your browser." />
+<meta name="theme-color" content="#0b7a7c" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Radius Cities Map" />
+<meta property="og:description" content="Draw a radius on a map and see every city and town inside it." />
+<meta name="twitter:card" content="summary" />
+<!-- TODO before publishing: add og:url, og:image (1200x630) and a canonical link once the real URL exists -->
+</head>
+<body>
+<header class="app-header">
+  <h1>Radius Cities Map</h1>
+  <p class="tagline">Draw a circle, see the cities inside</p>
+</header>
+<main class="layout">
+  <div id="map" role="application" aria-label="Map"></div>
+  <aside class="panel" aria-label="Controls and results">
+    <section class="card" aria-labelledby="h-radius">
+      <h2 id="h-radius">Radius</h2>
+      <div class="row">
+        <input id="radius" type="number" min="0.1" step="any" value="50" inputmode="decimal" aria-label="Radius size" />
+        <div class="seg" role="group" aria-label="Unit">
+          <button type="button" data-unit="km" aria-pressed="true">km</button>
+          <button type="button" data-unit="mi" aria-pressed="false">mi</button>
+          <button type="button" data-unit="m" aria-pressed="false">m</button>
+          <button type="button" data-unit="ft" aria-pressed="false">ft</button>
+        </div>
+      </div>
+      <p id="radius-msg" class="msg" role="alert"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-center">
+      <h2 id="h-center">Set center</h2>
+      <div class="tabs" role="tablist" aria-label="Set center by">
+        <button role="tab" data-tab="map" aria-selected="true">Click map</button>
+        <button role="tab" data-tab="loc" aria-selected="false">My location</button>
+        <button role="tab" data-tab="name" aria-selected="false">Place</button>
+        <button role="tab" data-tab="coord" aria-selected="false">Lat/Lng</button>
+      </div>
+      <div class="tabpanel" data-panel="map"><p class="hint">Click anywhere on the map, or use the circle tool on the map toolbar.</p></div>
+      <div class="tabpanel" data-panel="loc" hidden><button id="btn-loc" class="btn primary">Use my location</button></div>
+      <div class="tabpanel" data-panel="name" hidden>
+        <form id="form-name" class="row"><input id="place" type="text" placeholder="City, address or landmark" aria-label="Place name" required /><button class="btn primary" type="submit">Draw</button></form>
+        <ul id="matches" class="matches" aria-label="Matching places" hidden></ul>
+      </div>
+      <div class="tabpanel" data-panel="coord" hidden>
+        <form id="form-coord" class="coord">
+          <input id="lat" class="mono" type="number" step="any" min="-90" max="90" placeholder="Latitude" aria-label="Latitude" required />
+          <input id="lng" class="mono" type="number" step="any" min="-180" max="180" placeholder="Longitude" aria-label="Longitude" required />
+          <button class="btn primary" type="submit">Draw</button>
+        </form>
+      </div>
+      <p id="center-msg" class="msg" role="alert"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-opt">
+      <h2 id="h-opt">Options</h2>
+      <label class="check"><input id="marker" type="checkbox" checked /> Show center marker</label>
+      <div class="row wrap">
+        <button id="btn-fit" class="btn secondary">Zoom to fit</button>
+        <button id="btn-last" class="btn secondary">Clear last</button>
+        <button id="btn-clear" class="btn danger">Clear map</button>
+      </div>
+      <ul id="chips" class="chips" aria-label="Circles"></ul>
+      <dl id="stats" class="stats" aria-label="Selected circle details" hidden></dl>
+    </section>
+
+    <section class="card results" aria-labelledby="h-res">
+      <h2 id="h-res">Cities in range</h2>
+      <p id="summary" class="summary" aria-live="polite">Draw a circle to see cities.</p>
+      <div class="row wrap filters">
+        <label>Min population
+          <select id="minpop"><option value="15000" selected>15,000+</option><option value="5000">5,000+</option><option value="1000">1,000+</option><option value="0">All</option></select>
+        </label>
+        <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter results by name" />
+        <button id="btn-csv" class="btn secondary" disabled>CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="table"><thead><tr>
+          <th><button data-sort="name">City</button></th><th><button data-sort="country">Country</button></th>
+          <th class="num"><button data-sort="distM">Distance</button></th><th class="num"><button data-sort="pop">Population</button></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+    <footer class="credits">Map data &copy; OpenStreetMap contributors &middot; Cities: GeoNames (CC BY 4.0) &middot; Imagery &copy; Esri &middot; No tracking, <a href="privacy.txt">privacy</a>, <a href="attribution.txt">licenses</a></footer>
+  </aside>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
