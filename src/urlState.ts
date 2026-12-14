@@ -20,7 +20,7 @@ export function decode(search: string): Decoded {
     if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && r > 0 && r <= 20_000_000) out.circles.push({ lat, lng, radiusM: r });
   }
   const u = q.get('u'); if (u === 'km' || u === 'mi' || u === 'm' || u === 'ft') out.unit = u;
-  const p = num(q.get('p') ?? undefined); if ([0, 1000, 5000, 15000].includes(p)) out.minPop = p;
+  const p = num(q.get('p') ?? undefined); if ([0, 1000, 5000, 15000, 100000, 1000000].includes(p)) out.minPop = p;
   const e = num(q.get('e') ?? undefined); if ([0.1, 0.5, 1, 5].includes(e)) out.ringPct = e;
   return out;
 }

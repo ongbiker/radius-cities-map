@@ -340,3 +340,15 @@ test('edge mode: tolerance changes the result count, CSV gets the extra column, 
   await expect(page.locator('#summary')).toContainText('cities within');
   await expect(page.locator('.ring-col').first()).toBeHidden();
 });
+
+test('edge mode with 1,000,000+ shows only big cities: Melbourne and Odessa for 7367 km from Bangkok', async ({ page }) => {
+  await page.fill('#radius', '7367');
+  await drawCoord(page, '13.719823', '100.539564');
+  await page.check('#ring');
+  await page.selectOption('#minpop', '1000000');
+  await expect(page.locator('#table tbody tr', { hasText: 'Melbourne' })).toHaveCount(1);
+  await expect(page.locator('#table tbody tr', { hasText: 'Odessa' })).toHaveCount(1);
+  await expect(page.locator('#table tbody tr', { hasText: 'Southbank' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#minpop')).toHaveValue('1000000');
+});
